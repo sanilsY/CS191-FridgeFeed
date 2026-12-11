@@ -25,6 +25,13 @@
   --expired-text: #991b1b;
   --expired-border: #fca5a5;
 
+  /* Sticky Note & Action Colors (Milestone 2) */
+  --note-bg: #fef9c3;
+  --note-border: #fde047;
+  --note-text: #713f12;
+  --note-btn: #d97706;
+  --note-btn-hover: #b45309;
+
   --radius: 12px;
   --shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
 }
@@ -57,7 +64,7 @@ body {
 }
 
 .header-inner {
-  max-width: 960px;
+  max-width: 1200px;
   margin: 0 auto;
   display: flex;
   justify-content: space-between;
@@ -86,10 +93,24 @@ body {
   color: var(--text-muted);
 }
 
+.header-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
 .header-summary {
   display: flex;
-  gap: 0.6rem;
+  gap: 0.5rem;
   flex-wrap: wrap;
+}
+
+.header-actions {
+  display: flex;
+  gap: 0.45rem;
+  padding-left: 0.75rem;
+  border-left: 1px solid var(--border-color);
 }
 
 .summary-pill {
@@ -102,11 +123,22 @@ body {
 }
 
 .container {
-  max-width: 960px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 0 1.5rem;
+}
+
+/* Two-column dashboard layout: Inventory (left) + Fridge Feed (right) */
+.dashboard-layout {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.inventory-column {
+  display: flex;
+  flex-direction: column;
   gap: 1.5rem;
 }
 
@@ -207,6 +239,22 @@ body {
   font-size: 0.82rem;
 }
 
+.btn-secondary:hover {
+  background-color: #e2e8f0;
+}
+
+.btn-success {
+  background-color: #f0fdf4;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.82rem;
+}
+
+.btn-success:hover {
+  background-color: #dcfce7;
+}
+
 .btn-danger {
   background-color: #fff1f2;
   color: #be123c;
@@ -217,6 +265,30 @@ body {
 
 .btn-danger:hover {
   background-color: #ffe4e6;
+}
+
+.btn-note {
+  background-color: var(--note-btn);
+  color: #ffffff;
+  width: 100%;
+  padding: 0.55rem 0.9rem;
+  font-size: 0.85rem;
+}
+
+.btn-note:hover {
+  background-color: var(--note-btn-hover);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .hidden {
@@ -336,4 +408,149 @@ body {
   color: var(--text-muted);
   border: 1px dashed var(--border-color);
   border-radius: 10px;
+}
+
+/* ==========================================================================
+   7. Fridge Feed Sidebar & Sticky Notes (Milestone 2)
+   ========================================================================== */
+.feed-sidebar {
+  position: sticky;
+  top: 1.25rem;
+}
+
+.note-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.85rem;
+  margin-bottom: 1.1rem;
+  background-color: var(--note-bg);
+  border: 1px solid var(--note-border);
+  border-radius: 10px;
+}
+
+.note-form textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 54px;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #facc15;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  background-color: #fefce8;
+  color: var(--text-main);
+}
+
+.note-form textarea:focus {
+  outline: 2px solid var(--note-btn);
+  border-color: transparent;
+}
+
+.feed-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  max-height: 540px;
+  overflow-y: auto;
+  padding-right: 0.15rem;
+}
+
+.feed-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--border-color);
+  border-left-width: 4px;
+  border-radius: 9px;
+  background-color: #ffffff;
+  font-size: 0.88rem;
+}
+
+.feed-item-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+  word-break: break-word;
+}
+
+.feed-item-message {
+  color: var(--text-main);
+}
+
+.feed-item-time {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* Feed Event Type Accents */
+.feed-type-note {
+  background-color: var(--note-bg);
+  border-color: var(--note-border);
+  border-left-color: var(--note-btn);
+}
+
+.feed-type-note .feed-item-message {
+  color: var(--note-text);
+  font-weight: 500;
+}
+
+.feed-type-added {
+  border-left-color: var(--primary);
+}
+
+.feed-type-used {
+  border-left-color: #22c55e;
+}
+
+.feed-type-tossed {
+  border-left-color: #ef4444;
+}
+
+.feed-type-edited {
+  border-left-color: #64748b;
+}
+
+.feed-type-system {
+  border-left-color: #94a3b8;
+  background-color: #f8fafc;
+}
+
+.btn-note-delete {
+  background: transparent;
+  border: none;
+  color: var(--note-text);
+  opacity: 0.65;
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+  padding: 0.15rem 0.3rem;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.btn-note-delete:hover {
+  opacity: 1;
+  background-color: rgba(113, 63, 18, 0.1);
+}
+
+/* ==========================================================================
+   8. Responsive Breakpoints
+   ========================================================================== */
+@media (max-width: 900px) {
+  .dashboard-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .feed-sidebar {
+    position: static;
+  }
+
+  .header-actions {
+    padding-left: 0;
+    border-left: none;
+  }
 }

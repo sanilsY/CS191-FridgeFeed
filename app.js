@@ -12,7 +12,8 @@ const STORAGE_KEY = "fridgeFeed_milestone1_items";
 // Category Emoji Map for visual clarity
 const CATEGORY_ICONS = {
   Produce: "🥦",
-  Dairy: "🧀",
+  Dairy: "🥛",
+  Eggs: "🥚",
   Meat: "🥩",
   Leftovers: "🥡",
   Drinks: "🧃",
