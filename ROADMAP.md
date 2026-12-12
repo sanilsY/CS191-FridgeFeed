@@ -46,9 +46,9 @@ Each milestone below produces a working version of **Fridge Feed** that you can 
 ## Milestone 4: Search, Storage Zone Filters & Waste Scorecard (Nice-to-Haves)
 *Polish the dashboard with fast filtering across storage zones and a visual waste vs. used tracker.*
 
-- [ ] Add **Storage Zones** (`Fridge`, `Freezer`, `Pantry`) to items and filter pills (`All`, `Fridge`, `Freezer`, `Pantry`, `Expiring Soon`).
-- [ ] Add a live **Search Bar** and **Category Filter** dropdown to quickly find items.
-- [ ] Add the **Waste vs. Used Scorecard** in the header (tracking total items Used Up vs. Tossed, plus current Freshness percentage).
-- [ ] Final UI/UX polish, responsive mobile/desktop layout adjustments, and empty-state illustrations.
+- [x] Add **Storage Zones** (`Fridge`, `Freezer`, `Pantry`) to items and filter pills (`All`, `Fridge`, `Freezer`, `Pantry`, `Expiring Soon`).
+- [x] Add a live **Search Bar** and **Category Filter** dropdown to quickly find items.
+- [x] Add the **Waste vs. Used Scorecard** in the header (tracking total items Used Up vs. Tossed, plus current Freshness percentage).
+- [x] Final UI/UX polish, responsive mobile/desktop layout adjustments, and empty-state illustrations.
 
 **How to test in browser:** Filter items by `Freezer` or `Expiring Soon`, type in the search bar to filter in real time, and use/toss items to watch the header Waste Scorecard update live.

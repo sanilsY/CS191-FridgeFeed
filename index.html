@@ -15,7 +15,7 @@
         <span class="brand-icon" aria-hidden="true">🧊</span>
         <div>
           <h1>Fridge Feed</h1>
-          <p class="subtitle">Milestone 3: Connected Shopping List &amp; Expiration Alerts</p>
+          <p class="subtitle">Smart Inventory, Activity Feed &amp; Connected Shopping Tracker</p>
         </div>
       </div>
       <div class="header-right">
@@ -30,6 +30,12 @@
             Clear All
           </button>
         </div>
+      </div>
+    </div>
+    <!-- Waste vs. Used Scorecard Strip (Milestone 4) -->
+    <div class="scorecard-bar">
+      <div class="scorecard-inner" id="waste-scorecard">
+        <!-- Populated dynamically by app.js -->
       </div>
     </div>
   </header>
@@ -80,6 +86,15 @@
           </div>
 
           <div class="form-group">
+            <label for="item-zone">Storage Zone</label>
+            <select id="item-zone">
+              <option value="Fridge">🧊 Fridge</option>
+              <option value="Freezer">❄️ Freezer</option>
+              <option value="Pantry">🗄️ Pantry</option>
+            </select>
+          </div>
+
+          <div class="form-group">
             <label for="item-quantity">Quantity *</label>
             <input type="text" id="item-quantity" placeholder="e.g., 1 tub, 6 eggs, 2 bags" value="1" required />
           </div>
@@ -101,7 +116,47 @@
       <section class="card inventory-section" aria-labelledby="inventory-heading">
         <div class="section-header">
           <h2 id="inventory-heading">Current Inventory</h2>
-          <span class="sort-hint">Sorted by soonest expiration</span>
+          <span class="sort-hint" id="inventory-match-hint">Sorted by soonest expiration</span>
+        </div>
+
+        <!-- Storage Zone Filter Pills, Search Bar & Category Filter (Milestone 4) -->
+        <div class="inventory-controls">
+          <div class="zone-filters" id="zone-filters" role="group" aria-label="Filter by storage zone">
+            <button type="button" class="filter-pill active" data-zone-filter="all">All</button>
+            <button type="button" class="filter-pill" data-zone-filter="Fridge">🧊 Fridge</button>
+            <button type="button" class="filter-pill" data-zone-filter="Freezer">❄️ Freezer</button>
+            <button type="button" class="filter-pill" data-zone-filter="Pantry">🗄️ Pantry</button>
+            <button type="button" class="filter-pill filter-pill-urgent" data-zone-filter="expiring">⏰ Expiring Soon</button>
+          </div>
+
+          <div class="filter-search-row">
+            <div class="search-input-wrap">
+              <span class="search-icon" aria-hidden="true">🔍</span>
+              <label for="search-input" class="sr-only">Search inventory</label>
+              <input
+                type="search"
+                id="search-input"
+                placeholder="Search items by name, category, or quantity..."
+              />
+            </div>
+
+            <label for="category-filter" class="sr-only">Filter by category</label>
+            <select id="category-filter" class="category-filter-select">
+              <option value="all">All Categories</option>
+              <option value="Produce">🥦 Produce</option>
+              <option value="Dairy">🥛 Dairy</option>
+              <option value="Eggs">🥚 Eggs</option>
+              <option value="Meat">🥩 Meat &amp; Seafood</option>
+              <option value="Leftovers">🥡 Leftovers</option>
+              <option value="Drinks">🧃 Drinks</option>
+              <option value="Condiments">🫙 Condiments</option>
+              <option value="Other">📦 Other</option>
+            </select>
+
+            <button type="button" id="clear-filters-btn" class="btn btn-secondary hidden">
+              Reset
+            </button>
+          </div>
         </div>
 
         <!-- Inline prompt offering to add a Used Up / Tossed item to Shopping List -->
