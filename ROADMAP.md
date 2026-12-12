@@ -21,11 +21,11 @@ Each milestone below produces a working version of **Fridge Feed** that you can 
 ## Milestone 2: Activity Feed, Sticky Notes & Demo Data
 *Turn the inventory into a "Fridge Feed" with automatic timeline logs, sticky notes, and instant demo data.*
 
-- [ ] Add the **Fridge Feed** sidebar panel next to the inventory.
-- [ ] Automatically log inventory actions to the feed with timestamps (e.g., *"Added Milk"*, *"Used up Eggs"*, *"Tossed Spinach"*).
-- [ ] Add a **Sticky Note composer** at the top of the feed to post custom messages/reminders on the fridge.
-- [ ] Split item removal into **"Used Up"** vs. **"Tossed"** actions to distinguish consumed food from food waste.
-- [ ] Add **"Load Demo Data"** and **"Clear All"** buttons so the app can be tested immediately with realistic sample items and feed posts.
+- [x] Add the **Fridge Feed** sidebar panel next to the inventory.
+- [x] Automatically log inventory actions to the feed with timestamps (e.g., *"Added Milk"*, *"Used up Eggs"*, *"Tossed Spinach"*).
+- [x] Add a **Sticky Note composer** at the top of the feed to post custom messages/reminders on the fridge.
+- [x] Split item removal into **"Used Up"** vs. **"Tossed"** actions to distinguish consumed food from food waste.
+- [x] Add **"Load Demo Data"** and **"Clear All"** buttons so the app can be tested immediately with realistic sample items and feed posts.
 
 **How to test in browser:** Click "Load Demo Data" to populate the fridge, mark an item as "Used Up", post a sticky note in the feed, and verify both appear at the top of the chronological timeline and persist on reload.
 
