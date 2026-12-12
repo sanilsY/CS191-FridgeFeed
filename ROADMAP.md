@@ -34,10 +34,10 @@ Each milestone below produces a working version of **Fridge Feed** that you can 
 ## Milestone 3: Connected Shopping List & "Use Soon" Alert Banner
 *Close the loop when items run out and highlight urgent items at the top of the dashboard.*
 
-- [ ] Build the **Shopping List** panel with manual add and delete controls.
-- [ ] Connect Inventory → Shopping List: when an item is marked **"Used Up"** or **"Tossed"** (or via a 1-click button), offer/add it directly to the Shopping List.
-- [ ] Connect Shopping List → Inventory: add a **"Restock to Fridge"** action on shopping list items that moves them back into the inventory with a fresh expiration date and logs the restock in the feed.
-- [ ] Add a prominent **"Use Soon / Attention" alert banner** at the top of the inventory highlighting items expiring within 3 days or already expired.
+- [x] Build the **Shopping List** panel with manual add and delete controls.
+- [x] Connect Inventory → Shopping List: when an item is marked **"Used Up"** or **"Tossed"** (or via a 1-click button), offer/add it directly to the Shopping List.
+- [x] Connect Shopping List → Inventory: add a **"Restock to Fridge"** action on shopping list items that moves them back into the inventory with a fresh expiration date and logs the restock in the feed.
+- [x] Add a prominent **"Use Soon / Attention" alert banner** at the top of the inventory highlighting items expiring within 3 days or already expired.
 
 **How to test in browser:** Mark an item as "Used Up" and move it to the Shopping List, then click "Restock" from the Shopping List to send it back into the fridge inventory and see the round-trip logged in the feed.
 

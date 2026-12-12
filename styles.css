@@ -136,7 +136,8 @@ body {
   align-items: start;
 }
 
-.inventory-column {
+.inventory-column,
+.sidebar-column {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
@@ -219,6 +220,12 @@ body {
 
 .btn:active {
   transform: scale(0.98);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
 }
 
 .btn-primary {
@@ -414,8 +421,7 @@ body {
    7. Fridge Feed Sidebar & Sticky Notes (Milestone 2)
    ========================================================================== */
 .feed-sidebar {
-  position: sticky;
-  top: 1.25rem;
+  position: static;
 }
 
 .note-form {
@@ -519,6 +525,15 @@ body {
   background-color: #f8fafc;
 }
 
+.feed-type-restocked {
+  border-left-color: #0d9488;
+  background-color: #f0fdfa;
+}
+
+.feed-type-shopping {
+  border-left-color: #6366f1;
+}
+
 .btn-note-delete {
   background: transparent;
   border: none;
@@ -538,7 +553,180 @@ body {
 }
 
 /* ==========================================================================
-   8. Responsive Breakpoints
+   8. Attention Banner & Shopping List (Milestone 3)
+   ========================================================================== */
+.attention-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1rem 1.2rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--soon-border);
+  border-left-width: 5px;
+  background-color: var(--soon-bg);
+  color: var(--soon-text);
+  box-shadow: var(--shadow);
+}
+
+.attention-banner.attention-urgent {
+  background-color: var(--expired-bg);
+  border-color: var(--expired-border);
+  border-left-color: #ef4444;
+  color: var(--expired-text);
+}
+
+.attention-banner.attention-warning {
+  background-color: var(--soon-bg);
+  border-color: var(--soon-border);
+  border-left-color: #f59e0b;
+  color: var(--soon-text);
+}
+
+.attention-icon {
+  font-size: 1.35rem;
+  line-height: 1.2;
+  flex-shrink: 0;
+}
+
+.attention-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+}
+
+.attention-title {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.attention-items {
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+/* Inline Inventory -> Shopping List Prompt */
+.shop-prompt {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  background-color: #eef2ff;
+  border: 1px solid #c7d2fe;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  color: #312e81;
+}
+
+.shop-prompt-actions {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.btn-shop {
+  background-color: #eef2ff;
+  color: #4338ca;
+  border: 1px solid #c7d2fe;
+  padding: 0.4rem 0.7rem;
+  font-size: 0.82rem;
+}
+
+.btn-shop:hover {
+  background-color: #e0e7ff;
+}
+
+/* Shopping List Form & Items */
+.shopping-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.shopping-form-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.shopping-form input,
+.shopping-form select {
+  flex: 1;
+  min-width: 0;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  font-size: 0.88rem;
+  background-color: #ffffff;
+  color: var(--text-main);
+}
+
+.shopping-form input:focus,
+.shopping-form select:focus {
+  outline: 2px solid var(--primary);
+  border-color: transparent;
+}
+
+.shopping-qty-input {
+  flex: 0 0 82px !important;
+}
+
+.shopping-add-btn {
+  width: auto;
+  white-space: nowrap;
+  padding: 0.5rem 0.85rem;
+  font-size: 0.85rem;
+}
+
+.shopping-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.shopping-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--border-color);
+  border-left: 4px solid #6366f1;
+  border-radius: 9px;
+  background-color: #ffffff;
+}
+
+.shopping-item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.shopping-item-name {
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.shopping-item-meta {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.shopping-item-actions {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+/* ==========================================================================
+   9. Responsive Breakpoints
    ========================================================================== */
 @media (max-width: 900px) {
   .dashboard-layout {

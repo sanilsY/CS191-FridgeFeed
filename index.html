@@ -15,7 +15,7 @@
         <span class="brand-icon" aria-hidden="true">🧊</span>
         <div>
           <h1>Fridge Feed</h1>
-          <p class="subtitle">Milestone 2: Inventory, Activity Feed &amp; Sticky Notes</p>
+          <p class="subtitle">Milestone 3: Connected Shopping List &amp; Expiration Alerts</p>
         </div>
       </div>
       <div class="header-right">
@@ -35,8 +35,18 @@
   </header>
 
   <main class="container dashboard-layout">
-    <!-- Left Column: Add/Edit Form + Inventory List -->
+    <!-- Left Column: Attention Banner + Add/Edit Form + Inventory List -->
     <div class="inventory-column">
+      <!-- "Use Soon / Attention" Alert Banner (Milestone 3) -->
+      <section
+        id="attention-banner"
+        class="attention-banner hidden"
+        role="alert"
+        aria-live="polite"
+      >
+        <!-- Populated dynamically by app.js -->
+      </section>
+
       <!-- Add / Edit Item Form Card -->
       <section class="card form-section" aria-labelledby="form-heading">
         <div class="section-header">
@@ -94,37 +104,94 @@
           <span class="sort-hint">Sorted by soonest expiration</span>
         </div>
 
+        <!-- Inline prompt offering to add a Used Up / Tossed item to Shopping List -->
+        <div id="shop-prompt" class="shop-prompt hidden" role="status" aria-live="polite">
+          <!-- Populated dynamically by app.js -->
+        </div>
+
         <div id="inventory-list" class="inventory-list">
           <!-- Populated dynamically by app.js -->
         </div>
       </section>
     </div>
 
-    <!-- Right Column: Fridge Feed Sidebar -->
-    <aside class="card feed-sidebar" aria-labelledby="feed-heading">
-      <div class="section-header">
-        <h2 id="feed-heading">📌 Fridge Feed</h2>
-        <span class="sort-hint" id="feed-count">0 posts</span>
-      </div>
+    <!-- Right Column: Shopping List + Fridge Feed Sidebar -->
+    <div class="sidebar-column">
+      <!-- Shopping List Card (Milestone 3) -->
+      <section class="card shopping-section" aria-labelledby="shopping-heading">
+        <div class="section-header">
+          <h2 id="shopping-heading">🛒 Shopping List</h2>
+          <span class="sort-hint" id="shopping-count">0 items</span>
+        </div>
 
-      <!-- Sticky Note Composer -->
-      <form id="note-form" class="note-form">
-        <label for="note-input" class="sr-only">Post a sticky note</label>
-        <textarea
-          id="note-input"
-          rows="2"
-          maxlength="200"
-          placeholder="Stick a note on the fridge... (e.g., Save Pad Thai for lunch!)"
-          required
-        ></textarea>
-        <button type="submit" class="btn btn-note">+ Post Sticky Note</button>
-      </form>
+        <form id="shopping-form" class="shopping-form">
+          <div class="shopping-form-row">
+            <label for="shopping-name" class="sr-only">Item name</label>
+            <input
+              type="text"
+              id="shopping-name"
+              placeholder="Add item to buy (e.g., Milk, Eggs)"
+              required
+            />
+            <label for="shopping-quantity" class="sr-only">Quantity</label>
+            <input
+              type="text"
+              id="shopping-quantity"
+              placeholder="Qty"
+              value="1"
+              class="shopping-qty-input"
+              required
+            />
+          </div>
+          <div class="shopping-form-row">
+            <label for="shopping-category" class="sr-only">Category</label>
+            <select id="shopping-category">
+              <option value="Produce">🥦 Produce</option>
+              <option value="Dairy">🥛 Dairy</option>
+              <option value="Eggs">🥚 Eggs</option>
+              <option value="Meat">🥩 Meat &amp; Seafood</option>
+              <option value="Leftovers">🥡 Leftovers</option>
+              <option value="Drinks">🧃 Drinks</option>
+              <option value="Condiments">🫙 Condiments</option>
+              <option value="Other">📦 Other</option>
+            </select>
+            <button type="submit" class="btn btn-primary shopping-add-btn">
+              + Add to List
+            </button>
+          </div>
+        </form>
 
-      <!-- Chronological Activity & Notes Timeline -->
-      <div id="feed-list" class="feed-list">
-        <!-- Populated dynamically by app.js -->
-      </div>
-    </aside>
+        <div id="shopping-list" class="shopping-list">
+          <!-- Populated dynamically by app.js -->
+        </div>
+      </section>
+
+      <!-- Fridge Feed Sidebar -->
+      <aside class="card feed-sidebar" aria-labelledby="feed-heading">
+        <div class="section-header">
+          <h2 id="feed-heading">📌 Fridge Feed</h2>
+          <span class="sort-hint" id="feed-count">0 posts</span>
+        </div>
+
+        <!-- Sticky Note Composer -->
+        <form id="note-form" class="note-form">
+          <label for="note-input" class="sr-only">Post a sticky note</label>
+          <textarea
+            id="note-input"
+            rows="2"
+            maxlength="200"
+            placeholder="Stick a note on the fridge... (e.g., Save Pad Thai for lunch!)"
+            required
+          ></textarea>
+          <button type="submit" class="btn btn-note">+ Post Sticky Note</button>
+        </form>
+
+        <!-- Chronological Activity & Notes Timeline -->
+        <div id="feed-list" class="feed-list">
+          <!-- Populated dynamically by app.js -->
+        </div>
+      </aside>
+    </div>
   </main>
 
   <script src="app.js"></script>

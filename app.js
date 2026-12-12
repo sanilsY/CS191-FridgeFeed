@@ -1,15 +1,18 @@
 /**
- * Fridge Feed — Milestone 2: Activity Feed, Sticky Notes & Demo Data
+ * Fridge Feed — Milestone 3: Connected Shopping List & "Use Soon" Alert Banner
  *
  * Key Architecture Pattern: State -> Save -> Render
- * 1. Keep app data in two JavaScript arrays: `items` (inventory) and `feedPosts` (timeline).
- * 2. Whenever a user adds, edits, uses up, tosses an item, or posts a sticky note,
- *    update state, log to the feed, and persist to `localStorage`.
- * 3. Call `render()` to redraw the header summary, inventory list, and Fridge Feed sidebar.
+ * 1. Keep app data in three JavaScript arrays:
+ *    - `items` (current fridge inventory)
+ *    - `shoppingList` (items to buy)
+ *    - `feedPosts` (chronological activity logs & sticky notes)
+ * 2. Every mutation updates state, logs relevant events to the feed,
+ *    persists to `localStorage`, and calls `render()`.
  */
 
 const STORAGE_KEY = "fridgeFeed_milestone1_items";
 const FEED_STORAGE_KEY = "fridgeFeed_feed";
+const SHOPPING_STORAGE_KEY = "fridgeFeed_shopping";
 const MAX_FEED_POSTS = 100;
 
 // Category Emoji Map for visual clarity
@@ -24,6 +27,18 @@ const CATEGORY_ICONS = {
   Other: "📦",
 };
 
+// Default shelf life (in days) used when restocking an item from the Shopping List
+const DEFAULT_SHELF_LIFE_DAYS = {
+  Produce: 5,
+  Dairy: 7,
+  Eggs: 14,
+  Meat: 3,
+  Leftovers: 3,
+  Drinks: 10,
+  Condiments: 30,
+  Other: 7,
+};
+
 // Feed Event Emoji Map by post type
 const FEED_ICONS = {
   added: "➕",
@@ -31,6 +46,8 @@ const FEED_ICONS = {
   used: "✅",
   tossed: "🗑️",
   note: "📌",
+  restocked: "🔄",
+  shopping: "🛒",
   system: "ℹ️",
 };
 
@@ -40,7 +57,7 @@ const FEED_ICONS = {
 
 /**
  * Generate a YYYY-MM-DD date string offset by `daysOffset` from today.
- * Used for default form dates, starter items, and demo data.
+ * Used for default form dates, restocked items, starter items, and demo data.
  */
 function getDateOffsetString(daysOffset) {
   const date = new Date();
@@ -195,6 +212,29 @@ function getDemoFeed() {
   ];
 }
 
+function getDemoShoppingList() {
+  return [
+    {
+      id: "demo-shop-1",
+      name: "Strawberries",
+      category: "Produce",
+      quantity: "1 carton",
+    },
+    {
+      id: "demo-shop-2",
+      name: "Greek Yogurt",
+      category: "Dairy",
+      quantity: "1 tub",
+    },
+    {
+      id: "demo-shop-3",
+      name: "Sourdough Bread",
+      category: "Other",
+      quantity: "1 loaf",
+    },
+  ];
+}
+
 /**
  * Load inventory items from localStorage.
  * Only seeds starter items on a true first visit (`null`), so clicking "Clear All"
@@ -249,9 +289,34 @@ function saveFeed(postsArray) {
   localStorage.setItem(FEED_STORAGE_KEY, JSON.stringify(postsArray));
 }
 
+/**
+ * Load Shopping List items from localStorage.
+ */
+function loadShoppingList() {
+  const savedJson = localStorage.getItem(SHOPPING_STORAGE_KEY);
+  if (savedJson !== null) {
+    try {
+      return JSON.parse(savedJson);
+    } catch (err) {
+      console.error("Failed to parse saved shopping list, starting fresh.", err);
+    }
+  }
+
+  saveShoppingList([]);
+  return [];
+}
+
+function saveShoppingList(listArray) {
+  localStorage.setItem(SHOPPING_STORAGE_KEY, JSON.stringify(listArray));
+}
+
 // Application state
 let items = loadItems();
 let feedPosts = loadFeed();
+let shoppingList = loadShoppingList();
+
+// Transient inline prompt shown after marking an item "Used Up" or "Tossed"
+let pendingShopPrompt = null;
 
 /**
  * Create and prepend a new timestamped entry to the Fridge Feed.
@@ -269,6 +334,37 @@ function addFeedPost(type, message) {
     feedPosts = feedPosts.slice(0, MAX_FEED_POSTS);
   }
   saveFeed(feedPosts);
+}
+
+/**
+ * Check whether an item with the same name is already in the Shopping List.
+ */
+function isOnShoppingList(name) {
+  const normalized = name.trim().toLowerCase();
+  return shoppingList.some(
+    (entry) => entry.name.trim().toLowerCase() === normalized
+  );
+}
+
+/**
+ * Add an item to the Shopping List (preventing duplicate names) and log to the feed.
+ */
+function addToShoppingList({ name, category, quantity }) {
+  const trimmedName = name.trim();
+  const trimmedQty = quantity.trim() || "1";
+  if (!trimmedName || isOnShoppingList(trimmedName)) return false;
+
+  const newShopItem = {
+    id: `shop-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    name: trimmedName,
+    category: CATEGORY_ICONS[category] ? category : "Other",
+    quantity: trimmedQty,
+  };
+
+  shoppingList.unshift(newShopItem);
+  saveShoppingList(shoppingList);
+  addFeedPost("shopping", `Added ${trimmedName} (${trimmedQty}) to shopping list`);
+  return true;
 }
 
 // ============================================================================
@@ -346,6 +442,16 @@ const noteInput = document.getElementById("note-input");
 const feedListEl = document.getElementById("feed-list");
 const feedCountEl = document.getElementById("feed-count");
 
+// Milestone 3 DOM elements
+const attentionBannerEl = document.getElementById("attention-banner");
+const shopPromptEl = document.getElementById("shop-prompt");
+const shoppingForm = document.getElementById("shopping-form");
+const shoppingNameInput = document.getElementById("shopping-name");
+const shoppingQuantityInput = document.getElementById("shopping-quantity");
+const shoppingCategoryInput = document.getElementById("shopping-category");
+const shoppingListEl = document.getElementById("shopping-list");
+const shoppingCountEl = document.getElementById("shopping-count");
+
 /**
  * Escape HTML characters so user input cannot inject unintended HTML tags.
  */
@@ -379,7 +485,96 @@ function renderHeader(sortedItems) {
 }
 
 /**
- * Render the sorted inventory cards with Edit, Used Up, and Tossed buttons.
+ * Render the prominent "Use Soon / Attention" alert banner at the top of the inventory
+ * whenever items are expired or expiring within 3 days.
+ */
+function renderAttentionBanner(sortedItems) {
+  const expiredItems = [];
+  const soonItems = [];
+
+  sortedItems.forEach((item) => {
+    const info = getExpirationInfo(item.expiryDate);
+    if (info.statusKey === "expired") {
+      expiredItems.push({ item, info });
+    } else if (info.statusKey === "soon") {
+      soonItems.push({ item, info });
+    }
+  });
+
+  if (expiredItems.length === 0 && soonItems.length === 0) {
+    attentionBannerEl.classList.add("hidden");
+    attentionBannerEl.classList.remove("attention-urgent", "attention-warning");
+    attentionBannerEl.innerHTML = "";
+    return;
+  }
+
+  const isUrgent = expiredItems.length > 0;
+  attentionBannerEl.classList.remove("hidden", "attention-urgent", "attention-warning");
+  attentionBannerEl.classList.add(isUrgent ? "attention-urgent" : "attention-warning");
+
+  const summaryParts = [];
+  if (expiredItems.length > 0) {
+    summaryParts.push(
+      `${expiredItems.length} expired`
+    );
+  }
+  if (soonItems.length > 0) {
+    summaryParts.push(
+      `${soonItems.length} expiring within 3 days`
+    );
+  }
+
+  const detailLines = [];
+  if (expiredItems.length > 0) {
+    const names = expiredItems
+      .map(({ item }) => `<strong>${escapeHtml(item.name)}</strong>`)
+      .join(", ");
+    detailLines.push(`Expired: ${names}`);
+  }
+  if (soonItems.length > 0) {
+    const names = soonItems
+      .map(({ item, info }) => `<strong>${escapeHtml(item.name)}</strong> (${escapeHtml(info.label)})`)
+      .join(", ");
+    detailLines.push(`Use soon: ${names}`);
+  }
+
+  attentionBannerEl.innerHTML = `
+    <span class="attention-icon" aria-hidden="true">${isUrgent ? "🚨" : "⚠️"}</span>
+    <div class="attention-content">
+      <div class="attention-title">Attention Needed — ${summaryParts.join(" &amp; ")}</div>
+      <div class="attention-items">${detailLines.join(" &bull; ")}</div>
+    </div>
+  `;
+}
+
+/**
+ * Render the inline prompt offering to add a just-removed item to the Shopping List.
+ */
+function renderShopPrompt() {
+  if (!pendingShopPrompt) {
+    shopPromptEl.classList.add("hidden");
+    shopPromptEl.innerHTML = "";
+    return;
+  }
+
+  shopPromptEl.classList.remove("hidden");
+  shopPromptEl.innerHTML = `
+    <span>
+      Marked <strong>${escapeHtml(pendingShopPrompt.name)}</strong> as ${escapeHtml(pendingShopPrompt.actionLabel)} — add it to your Shopping List?
+    </span>
+    <div class="shop-prompt-actions">
+      <button type="button" class="btn btn-primary shopping-add-btn" data-action="confirm-shop-prompt">
+        + Add to Shopping List
+      </button>
+      <button type="button" class="btn btn-secondary" data-action="dismiss-shop-prompt">
+        Dismiss
+      </button>
+    </div>
+  `;
+}
+
+/**
+ * Render the sorted inventory cards with Edit, + Shop, Used Up, and Tossed buttons.
  */
 function renderInventory(sortedItems) {
   if (sortedItems.length === 0) {
@@ -395,6 +590,7 @@ function renderInventory(sortedItems) {
     .map((item) => {
       const info = getExpirationInfo(item.expiryDate);
       const icon = CATEGORY_ICONS[item.category] || "📦";
+      const alreadyOnList = isOnShoppingList(item.name);
 
       return `
         <article class="inventory-item status-${info.statusKey}" data-id="${escapeHtml(item.id)}">
@@ -416,6 +612,15 @@ function renderInventory(sortedItems) {
               <button type="button" class="btn btn-secondary" data-action="edit" data-id="${escapeHtml(item.id)}">
                 Edit
               </button>
+              <button
+                type="button"
+                class="btn btn-shop"
+                data-action="shop"
+                data-id="${escapeHtml(item.id)}"
+                ${alreadyOnList ? "disabled" : ""}
+              >
+                ${alreadyOnList ? "✓ On List" : "+ Shop"}
+              </button>
               <button type="button" class="btn btn-success" data-action="use" data-id="${escapeHtml(item.id)}">
                 Used Up
               </button>
@@ -423,6 +628,60 @@ function renderInventory(sortedItems) {
                 Tossed
               </button>
             </div>
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+}
+
+/**
+ * Render the Shopping List panel with Restock to Fridge and Delete buttons.
+ */
+function renderShoppingList() {
+  const count = shoppingList.length;
+  shoppingCountEl.textContent = count === 1 ? "1 item" : `${count} items`;
+
+  if (count === 0) {
+    shoppingListEl.innerHTML = `
+      <div class="empty-state">
+        <p>Shopping list is empty. Add items above or send finished items here from your fridge!</p>
+      </div>
+    `;
+    return;
+  }
+
+  shoppingListEl.innerHTML = shoppingList
+    .map((entry) => {
+      const icon = CATEGORY_ICONS[entry.category] || "📦";
+      const shelfDays = DEFAULT_SHELF_LIFE_DAYS[entry.category] || 7;
+
+      return `
+        <article class="shopping-item" data-id="${escapeHtml(entry.id)}">
+          <div class="shopping-item-main">
+            <span class="shopping-item-name">${icon} ${escapeHtml(entry.name)}</span>
+            <span class="shopping-item-meta">
+              Qty: ${escapeHtml(entry.quantity)} &bull; ${escapeHtml(entry.category)}
+            </span>
+          </div>
+          <div class="shopping-item-actions">
+            <button
+              type="button"
+              class="btn btn-success"
+              data-action="restock"
+              data-id="${escapeHtml(entry.id)}"
+              title="Move back to fridge with a fresh +${shelfDays} day expiration date"
+            >
+              Restock to Fridge
+            </button>
+            <button
+              type="button"
+              class="btn btn-danger"
+              data-action="delete-shop"
+              data-id="${escapeHtml(entry.id)}"
+            >
+              Delete
+            </button>
           </div>
         </article>
       `;
@@ -473,7 +732,7 @@ function renderFeed() {
 }
 
 /**
- * Master render function: updates header, inventory list, and Fridge Feed.
+ * Master render function: updates header, alert banner, inventory, shopping list, and feed.
  */
 function render() {
   const sortedItems = [...items].sort((a, b) =>
@@ -481,7 +740,10 @@ function render() {
   );
 
   renderHeader(sortedItems);
+  renderAttentionBanner(sortedItems);
+  renderShopPrompt();
   renderInventory(sortedItems);
+  renderShoppingList();
   renderFeed();
 }
 
@@ -512,7 +774,6 @@ itemForm.addEventListener("submit", (event) => {
   if (!name || !quantity || !expiryDate) return;
 
   if (existingId) {
-    // Editing an existing item
     items = items.map((item) =>
       item.id === existingId
         ? { ...item, name, category, quantity, expiryDate }
@@ -520,7 +781,6 @@ itemForm.addEventListener("submit", (event) => {
     );
     addFeedPost("edited", `Updated ${name} (${quantity})`);
   } else {
-    // Adding a brand new item
     const newItem = {
       id: `item-${Date.now()}`,
       name,
@@ -542,7 +802,7 @@ cancelEditBtn.addEventListener("click", () => {
   resetForm();
 });
 
-// Event Delegation: Edit, Used Up, or Tossed actions on inventory cards
+// Event Delegation: Edit, + Shop, Used Up, or Tossed actions on inventory cards
 inventoryListEl.addEventListener("click", (event) => {
   const button = event.target.closest("button[data-action]");
   if (!button) return;
@@ -552,17 +812,35 @@ inventoryListEl.addEventListener("click", (event) => {
   const targetItem = items.find((item) => item.id === id);
   if (!targetItem) return;
 
-  if (action === "use" || action === "toss") {
+  if (action === "shop") {
+    addToShoppingList({
+      name: targetItem.name,
+      category: targetItem.category,
+      quantity: targetItem.quantity,
+    });
+    render();
+  } else if (action === "use" || action === "toss") {
     items = items.filter((item) => item.id !== id);
     if (itemIdInput.value === id) {
       resetForm();
     }
 
+    const actionLabel = action === "use" ? "Used Up" : "Tossed";
     if (action === "use") {
       addFeedPost("used", `Used up ${targetItem.name} (${targetItem.quantity})`);
     } else {
       addFeedPost("tossed", `Tossed ${targetItem.name} (${targetItem.quantity})`);
     }
+
+    // Offer 1-click move to Shopping List unless already on the list
+    pendingShopPrompt = isOnShoppingList(targetItem.name)
+      ? null
+      : {
+          name: targetItem.name,
+          category: targetItem.category,
+          quantity: targetItem.quantity,
+          actionLabel,
+        };
 
     saveItems(items);
     render();
@@ -577,6 +855,78 @@ inventoryListEl.addEventListener("click", (event) => {
     submitBtn.textContent = "Save Changes";
     cancelEditBtn.classList.remove("hidden");
     itemNameInput.focus();
+  }
+});
+
+// Event Delegation: Post-removal "Add to Shopping List" prompt banner
+shopPromptEl.addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-action]");
+  if (!button) return;
+
+  if (button.dataset.action === "confirm-shop-prompt" && pendingShopPrompt) {
+    addToShoppingList(pendingShopPrompt);
+    pendingShopPrompt = null;
+    render();
+  } else if (button.dataset.action === "dismiss-shop-prompt") {
+    pendingShopPrompt = null;
+    render();
+  }
+});
+
+// Shopping List manual add form
+shoppingForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  const name = shoppingNameInput.value.trim();
+  const quantity = shoppingQuantityInput.value.trim() || "1";
+  const category = shoppingCategoryInput.value;
+  if (!name) return;
+
+  addToShoppingList({ name, category, quantity });
+  shoppingForm.reset();
+  shoppingQuantityInput.value = "1";
+  render();
+});
+
+// Event Delegation: Restock to Fridge or Delete on Shopping List items
+shoppingListEl.addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-action]");
+  if (!button) return;
+
+  const action = button.dataset.action;
+  const id = button.dataset.id;
+  const shopItem = shoppingList.find((entry) => entry.id === id);
+  if (!shopItem) return;
+
+  if (action === "delete-shop") {
+    shoppingList = shoppingList.filter((entry) => entry.id !== id);
+    saveShoppingList(shoppingList);
+    render();
+  } else if (action === "restock") {
+    // 1. Remove from Shopping List
+    shoppingList = shoppingList.filter((entry) => entry.id !== id);
+    saveShoppingList(shoppingList);
+
+    // 2. Add back into Fridge Inventory with a fresh category-based expiration date
+    const shelfDays = DEFAULT_SHELF_LIFE_DAYS[shopItem.category] || 7;
+    const freshExpiryDate = getDateOffsetString(shelfDays);
+    const restockedItem = {
+      id: `item-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      name: shopItem.name,
+      category: shopItem.category,
+      quantity: shopItem.quantity,
+      expiryDate: freshExpiryDate,
+    };
+    items.push(restockedItem);
+    saveItems(items);
+
+    // 3. Log the restock in the Fridge Feed
+    addFeedPost(
+      "restocked",
+      `Restocked ${shopItem.name} (${shopItem.quantity}) to fridge (exp ${freshExpiryDate})`
+    );
+
+    render();
   }
 });
 
@@ -605,34 +955,49 @@ feedListEl.addEventListener("click", (event) => {
 
 // Load Demo Data button
 loadDemoBtn.addEventListener("click", () => {
-  const hasExistingData = items.length > 0 || feedPosts.length > 0;
+  const hasExistingData =
+    items.length > 0 || feedPosts.length > 0 || shoppingList.length > 0;
   if (
     hasExistingData &&
-    !window.confirm("Replace your current fridge items and feed with demo data?")
+    !window.confirm(
+      "Replace your current fridge items, shopping list, and feed with demo data?"
+    )
   ) {
     return;
   }
 
   items = getDemoItems();
   feedPosts = getDemoFeed();
+  shoppingList = getDemoShoppingList();
+  pendingShopPrompt = null;
   saveItems(items);
   saveFeed(feedPosts);
+  saveShoppingList(shoppingList);
   resetForm();
   render();
 });
 
 // Clear All button
 clearAllBtn.addEventListener("click", () => {
-  if (items.length === 0 && feedPosts.length === 0) return;
+  if (items.length === 0 && feedPosts.length === 0 && shoppingList.length === 0) {
+    return;
+  }
 
-  if (!window.confirm("Clear all fridge items and feed history? This cannot be undone.")) {
+  if (
+    !window.confirm(
+      "Clear all fridge items, shopping list items, and feed history? This cannot be undone."
+    )
+  ) {
     return;
   }
 
   items = [];
   feedPosts = [];
+  shoppingList = [];
+  pendingShopPrompt = null;
   saveItems(items);
   saveFeed(feedPosts);
+  saveShoppingList(shoppingList);
   resetForm();
   render();
 });
